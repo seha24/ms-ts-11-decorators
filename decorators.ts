@@ -173,6 +173,102 @@
 //----------------------------------- 141. Implementing A Decorator based Solution autobind
 
 //---2
+// function logger<T extends new (...args: any[]) => any>(target: T, ctx: ClassDecoratorContext) {
+//   console.log('logger decorator');
+//   console.log(target);
+//   console.log(ctx);
+
+//   return class extends target {
+//     constructor(...args: any[]) {
+//       super(...args);
+//       console.log('Class constructor');
+//       console.log(this);
+//     }
+//   };
+// }
+
+// function autoBind(target: (...args: any[]) => any, ctx: ClassMethodDecoratorContext) {
+//   ctx.addInitializer(function (this: any) {
+//     this[ctx.name] = this[ctx.name].bind(this);
+//   });
+// }
+
+// @logger
+// class Person {
+//   name = 'John';
+
+//   @autoBind
+//   greet() {
+//     console.log("Hi, i'm " + this.name);
+//   }
+// }
+
+// const John = new Person();
+// const greet = John.greet;
+
+// John.greet();
+// greet(); // autoBind decorator
+
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//----------------------------------- 142. Replacing Methods with Decorators
+
+// function logger<T extends new (...args: any[]) => any>(target: T, ctx: ClassDecoratorContext) {
+//   console.log('logger decorator');
+//   console.log(target);
+//   console.log(ctx);
+
+//   return class extends target {
+//     constructor(...args: any[]) {
+//       super(...args);
+//       console.log('Class constructor');
+//       console.log(this);
+//     }
+//   };
+// }
+
+// function autoBind(target: (...args: any[]) => any, ctx: ClassMethodDecoratorContext) {
+//   ctx.addInitializer(function (this: any) {
+//     this[ctx.name] = this[ctx.name].bind(this);
+//   });
+
+//   return function (this: any) {
+//     console.log('');
+//     console.log('---------------------------------------------------------');
+
+//     console.log('Executing original function from inside autobind decorator');
+//     // target(); //old version don't get on concern the tweak we did with addInitializer method
+//     target.apply(this);
+
+//     console.log('---------------------------------------------------------');
+//     console.log('');
+//   };
+// }
+
+// @logger
+// class Person {
+//   name = 'John';
+
+//   @autoBind
+//   greet() {
+//     console.log("Hi, i'm " + this.name);
+//   }
+// }
+
+// const John = new Person();
+// const greet = John.greet;
+
+// John.greet();
+// greet();
+
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//----------------------------------- 143. Introducing the Field Decorator
+
 function logger<T extends new (...args: any[]) => any>(target: T, ctx: ClassDecoratorContext) {
   console.log('logger decorator');
   console.log(target);
@@ -191,6 +287,12 @@ function autoBind(target: (...args: any[]) => any, ctx: ClassMethodDecoratorCont
   ctx.addInitializer(function (this: any) {
     this[ctx.name] = this[ctx.name].bind(this);
   });
+
+  return function (this: any) {
+    console.log('Executing original function from inside autobind decorator');
+    // target(); //old version don't get on concern the tweak we did with addInitializer method
+    target.apply(this);
+  };
 }
 
 @logger
