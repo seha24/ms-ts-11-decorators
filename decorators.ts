@@ -79,3 +79,42 @@
 
 // const jack = new Person();
 // const john = new Person();
+
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//----------------------------------- 139. Creating a Method Decorator
+
+function logger<T extends new (...args: any[]) => any>(target: T, ctx: ClassDecoratorContext) {
+  console.log('logger decorator');
+  console.log(target);
+  console.log(ctx);
+
+  return class extends target {
+    constructor(...args: any[]) {
+      super(...args);
+      console.log('Class constructor');
+      console.log(this);
+    }
+  };
+}
+
+// function autoBind(target: Function, ctx: ClassMethodDecoratorContext) {}
+function autoBind(target: (...args: any[]) => any, ctx: ClassMethodDecoratorContext) {
+  console.log(target, ctx);
+  console.log(ctx);
+}
+
+@logger
+class Person {
+  name = 'John';
+
+  @autoBind
+  greet() {
+    console.log("Hi, i'm " + this.name);
+  }
+}
+
+const jack = new Person();
+const john = new Person();
