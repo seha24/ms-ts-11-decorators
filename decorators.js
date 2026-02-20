@@ -253,6 +253,54 @@ Object.defineProperty(exports, "__esModule", { value: true });
 //-------------------------------------------------------------------------------------------------------
 //-------------------------------------------------------------------------------------------------------
 //----------------------------------- 143. Introducing the Field Decorator
+// function logger<T extends new (...args: any[]) => any>(target: T, ctx: ClassDecoratorContext) {
+//   console.log('logger decorator');
+//   console.log(target);
+//   console.log(ctx);
+//   return class extends target {
+//     constructor(...args: any[]) {
+//       super(...args);
+//       console.log('Class constructor');
+//       console.log(this);
+//     }
+//   };
+// }
+// function autoBind(target: (...args: any[]) => any, ctx: ClassMethodDecoratorContext) {
+//   ctx.addInitializer(function (this: any) {
+//     this[ctx.name] = this[ctx.name].bind(this);
+//   });
+//   return function (this: any) {
+//     console.log('Executing original function from inside autobind decorator');
+//     // target(); //old version don't get on concern the tweak we did with addInitializer method
+//     target.apply(this);
+//   };
+// }
+// function fieldLogger(target: undefined, ctx: ClassFieldDecoratorContext) {
+//   console.log('---target------------', target);
+//   console.log('---ctx------------', ctx);
+//   return (initialValue: any) => {
+//     console.log('---initialValue------------', initialValue);
+//     return 'Kate';
+//   };
+// }
+// @logger
+// class Person {
+//   @fieldLogger
+//   name = 'John';
+//   @autoBind
+//   greet() {
+//     console.log("Hi, i'm " + this.name);
+//   }
+// }
+// const John = new Person();
+// const greet = John.greet;
+// John.greet();
+// greet();
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//----------------------------------- 144. Building Configurable Decorators with Factories
 function logger(target, ctx) {
     console.log('logger decorator');
     console.log(target);
@@ -275,12 +323,14 @@ function autoBind(target, ctx) {
         target.apply(this);
     };
 }
-function fieldLogger(target, ctx) {
-    console.log('---target------------', target);
-    console.log('---ctx------------', ctx);
-    return (initialValue) => {
-        console.log('---initialValue------------', initialValue);
-        return 'Kate';
+function replacer(initValue) {
+    return function replaceDecorator(target, ctx) {
+        console.log('---target------------', target);
+        console.log('---ctx------------', ctx);
+        return (initialValue) => {
+            console.log('---initialValue------------', initialValue);
+            return initValue;
+        };
     };
 }
 let Person = (() => {
@@ -297,7 +347,7 @@ let Person = (() => {
         static { _classThis = this; }
         static {
             const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(null) : void 0;
-            _name_decorators = [fieldLogger];
+            _name_decorators = [replacer('Kate')];
             _greet_decorators = [autoBind];
             __esDecorate(this, null, _greet_decorators, { kind: "method", name: "greet", static: false, private: false, access: { has: obj => "greet" in obj, get: obj => obj.greet }, metadata: _metadata }, null, _instanceExtraInitializers);
             __esDecorate(null, null, _name_decorators, { kind: "field", name: "name", static: false, private: false, access: { has: obj => "name" in obj, get: obj => obj.name, set: (obj, value) => { obj.name = value; } }, metadata: _metadata }, _name_initializers, _name_extraInitializers);
@@ -306,7 +356,7 @@ let Person = (() => {
             if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
             __runInitializers(_classThis, _classExtraInitializers);
         }
-        name = (__runInitializers(this, _instanceExtraInitializers), __runInitializers(this, _name_initializers, 'John'));
+        name = (__runInitializers(this, _instanceExtraInitializers), __runInitializers(this, _name_initializers, 'Jack'));
         greet() {
             console.log("Hi, i'm " + this.name);
         }
@@ -316,8 +366,8 @@ let Person = (() => {
     };
     return Person = _classThis;
 })();
-const John = new Person();
-const greet = John.greet;
-John.greet();
+const jack = new Person();
+const greet = jack.greet;
+jack.greet();
 greet();
 //# sourceMappingURL=decorators.js.map

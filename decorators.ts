@@ -269,6 +269,65 @@
 //-------------------------------------------------------------------------------------------------------
 //----------------------------------- 143. Introducing the Field Decorator
 
+// function logger<T extends new (...args: any[]) => any>(target: T, ctx: ClassDecoratorContext) {
+//   console.log('logger decorator');
+//   console.log(target);
+//   console.log(ctx);
+
+//   return class extends target {
+//     constructor(...args: any[]) {
+//       super(...args);
+//       console.log('Class constructor');
+//       console.log(this);
+//     }
+//   };
+// }
+
+// function autoBind(target: (...args: any[]) => any, ctx: ClassMethodDecoratorContext) {
+//   ctx.addInitializer(function (this: any) {
+//     this[ctx.name] = this[ctx.name].bind(this);
+//   });
+
+//   return function (this: any) {
+//     console.log('Executing original function from inside autobind decorator');
+//     // target(); //old version don't get on concern the tweak we did with addInitializer method
+//     target.apply(this);
+//   };
+// }
+
+// function fieldLogger(target: undefined, ctx: ClassFieldDecoratorContext) {
+//   console.log('---target------------', target);
+//   console.log('---ctx------------', ctx);
+
+//   return (initialValue: any) => {
+//     console.log('---initialValue------------', initialValue);
+//     return 'Kate';
+//   };
+// }
+
+// @logger
+// class Person {
+//   @fieldLogger
+//   name = 'John';
+
+//   @autoBind
+//   greet() {
+//     console.log("Hi, i'm " + this.name);
+//   }
+// }
+
+// const John = new Person();
+// const greet = John.greet;
+
+// John.greet();
+// greet();
+
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//----------------------------------- 144. Building Configurable Decorators with Factories
+
 function logger<T extends new (...args: any[]) => any>(target: T, ctx: ClassDecoratorContext) {
   console.log('logger decorator');
   console.log(target);
@@ -295,20 +354,22 @@ function autoBind(target: (...args: any[]) => any, ctx: ClassMethodDecoratorCont
   };
 }
 
-function fieldLogger(target: undefined, ctx: ClassFieldDecoratorContext) {
-  console.log('---target------------', target);
-  console.log('---ctx------------', ctx);
+function replacer<T>(initValue: T) {
+  return function replaceDecorator(target: undefined, ctx: ClassFieldDecoratorContext) {
+    console.log('---target------------', target);
+    console.log('---ctx------------', ctx);
 
-  return (initialValue: any) => {
-    console.log('---initialValue------------', initialValue);
-    return 'Kate';
+    return (initialValue: any) => {
+      console.log('---initialValue------------', initialValue);
+      return initValue;
+    };
   };
 }
 
 @logger
 class Person {
-  @fieldLogger
-  name = 'John';
+  @replacer('Kate')
+  name = 'Jack';
 
   @autoBind
   greet() {
@@ -316,8 +377,8 @@ class Person {
   }
 }
 
-const John = new Person();
-const greet = John.greet;
+const jack = new Person();
+const greet = jack.greet;
 
-John.greet();
+jack.greet();
 greet();
