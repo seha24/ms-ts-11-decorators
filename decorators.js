@@ -39,10 +39,30 @@ var __runInitializers = (this && this.__runInitializers) || function (thisArg, i
     return useValue ? value : void 0;
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+// function logger(target: any, ctx: ClassDecoratorContext) {
+//   console.log('logger decorator');
+//   console.log(target);
+//   console.log(ctx);
+// }
+// @logger
+// class Person {
+//   name = 'John';
+//   greet() {
+//     console.log("Hi, i'm " + this.name);
+//   }
+// }
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//----------------------------------- 137. Building a Class Decorators That Edits a Class
 function logger(target, ctx) {
     console.log('logger decorator');
     console.log(target);
     console.log(ctx);
+    return class extends target {
+        age = 35;
+    };
 }
 let Person = (() => {
     let _classDecorators = [logger];
@@ -65,4 +85,7 @@ let Person = (() => {
     };
     return Person = _classThis;
 })();
+const person = new Person();
+console.log(person);
+person.greet();
 //# sourceMappingURL=decorators.js.map
