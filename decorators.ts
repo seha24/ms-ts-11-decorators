@@ -295,8 +295,19 @@ function autoBind(target: (...args: any[]) => any, ctx: ClassMethodDecoratorCont
   };
 }
 
+function fieldLogger(target: undefined, ctx: ClassFieldDecoratorContext) {
+  console.log('---target------------', target);
+  console.log('---ctx------------', ctx);
+
+  return (initialValue: any) => {
+    console.log('---initialValue------------', initialValue);
+    return 'Kate';
+  };
+}
+
 @logger
 class Person {
+  @fieldLogger
   name = 'John';
 
   @autoBind
