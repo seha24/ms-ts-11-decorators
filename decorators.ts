@@ -86,6 +86,93 @@
 //-------------------------------------------------------------------------------------------------------
 //----------------------------------- 139. Creating a Method Decorator
 
+// function logger<T extends new (...args: any[]) => any>(target: T, ctx: ClassDecoratorContext) {
+//   console.log('logger decorator');
+//   console.log(target);
+//   console.log(ctx);
+
+//   return class extends target {
+//     constructor(...args: any[]) {
+//       super(...args);
+//       console.log('Class constructor');
+//       console.log(this);
+//     }
+//   };
+// }
+
+// // function autoBind(target: Function, ctx: ClassMethodDecoratorContext) {}
+// function autoBind(target: (...args: any[]) => any, ctx: ClassMethodDecoratorContext) {
+//   console.log(target, ctx);
+//   console.log(ctx);
+// }
+
+// @logger
+// class Person {
+//   name = 'John';
+
+//   @autoBind
+//   greet() {
+//     console.log("Hi, i'm " + this.name);
+//   }
+// }
+
+// const jack = new Person();
+// const john = new Person();
+
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//----------------------------------- 140. Using Decorators To Solve A Common Problem
+
+//---1
+// function logger<T extends new (...args: any[]) => any>(target: T, ctx: ClassDecoratorContext) {
+//   console.log('logger decorator');
+//   console.log(target);
+//   console.log(ctx);
+
+//   return class extends target {
+//     constructor(...args: any[]) {
+//       super(...args);
+//       console.log('Class constructor');
+//       console.log(this);
+//     }
+//   };
+// }
+
+// // function autoBind(target: Function, ctx: ClassMethodDecoratorContext) {}
+// function autoBind(target: (...args: any[]) => any, ctx: ClassMethodDecoratorContext) {
+//   console.log(target, ctx);
+//   console.log(ctx);
+// }
+
+// @logger
+// class Person {
+//   name = 'John';
+
+//   constructor() {
+//     this.greet = this.greet.bind(this);
+//   }
+
+//   @autoBind
+//   greet() {
+//     console.log("Hi, i'm " + this.name);
+//   }
+// }
+
+// const John = new Person();
+// const greet = John.greet;
+
+// John.greet();
+// greet(); //without the constructor it would be undefined which leads to an error
+
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+//----------------------------------- 141. Implementing A Decorator based Solution autobind
+
+//---2
 function logger<T extends new (...args: any[]) => any>(target: T, ctx: ClassDecoratorContext) {
   console.log('logger decorator');
   console.log(target);
@@ -100,10 +187,10 @@ function logger<T extends new (...args: any[]) => any>(target: T, ctx: ClassDeco
   };
 }
 
-// function autoBind(target: Function, ctx: ClassMethodDecoratorContext) {}
 function autoBind(target: (...args: any[]) => any, ctx: ClassMethodDecoratorContext) {
-  console.log(target, ctx);
-  console.log(ctx);
+  ctx.addInitializer(function (this: any) {
+    this[ctx.name] = this[ctx.name].bind(this);
+  });
 }
 
 @logger
@@ -116,5 +203,8 @@ class Person {
   }
 }
 
-const jack = new Person();
-const john = new Person();
+const John = new Person();
+const greet = John.greet;
+
+John.greet();
+greet();
